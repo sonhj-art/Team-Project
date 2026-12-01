@@ -1,0 +1,487 @@
+/* =====================================================================
+   [1. 색상 및 폰트 변수 설정 (:root)]
+   이곳의 색상 코드만 바꾸면 페이지 전체의 분위기와 조명 색을 쉽게 바꿀 수 있습니다.
+===================================================================== */
+:root {
+    /* [배경 그라데이션 색상] 살짝 밝고 포근한 겨울밤 */
+    --bg-sky-top: #1E2430;          /* 밤하늘 위쪽: 차분한 슬레이트 네이비 */
+    --bg-sky-bottom: #323949;       /* 밤하늘 아래쪽: 눈빛이 반사된 더스티 블루 그레이 */
+    --bg-lamp-glow: rgba(235, 130, 66, 0.28); /* 중앙에 퍼지는 은은한 주황빛 무드등 */
+
+    /* [카드 배경 및 테두리] 반투명 다크 글래스모피즘 */
+    --card-bg: rgba(28, 24, 26, 0.55);        /* 카드 기본 배경 (마지막 숫자 0.55는 투명도) */
+    --card-bg-active: rgba(38, 27, 22, 0.72); /* 재생 중일 때 더 따뜻해지는 카드 배경 */
+    --card-border: rgba(245, 158, 11, 0.22);  /* 카드 테두리의 은은한 주황선 */
+    --card-border-hover: rgba(245, 158, 11, 0.65); /* 마우스를 올렸을 때 밝아지는 테두리 */
+
+    /* [텍스트 및 포인트 컬러] */
+    --text-primary: #F5EFE6;        /* 기본 글자색: 눈이 편안한 따뜻한 아이보리 */
+    --text-secondary: #C8C0B8;      /* 보조 글자색: 차분한 웜 그레이 */
+    --accent-orange: #E8985E;       /* 포인트 컬러: 부드러운 호박색/오렌지 */
+    --accent-glow: rgba(235, 130, 66, 0.35); /* 호버 및 활성화 시 번지는 주황빛 그림자 */
+
+    /* [폰트 패밀리] */
+    --font-serif: 'Cormorant Garamond', 'Noto Serif KR', Georgia, serif; /* 제목용 명조체 */
+    --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; /* 본문용 고딕체 */
+}
+
+/* =====================================================================
+   [2. 기본 초기화 및 다층 배경(Multiple Backgrounds) 설정]
+===================================================================== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-sans);
+    color: var(--text-primary);
+    line-height: 1.75; /* 새벽 감성에 어울리는 여유로운 줄 간격 */
+    letter-spacing: -0.01em;
+    min-height: 100vh;
+    overflow-x: hidden;
+
+    /* 다층 배경 합성: 위에는 주황빛 원형 조명(radial), 아래는 밤하늘(linear) */
+    background-color: var(--bg-sky-top);
+    background-image: 
+        radial-gradient(circle at 50% 35%, var(--bg-lamp-glow) 0%, rgba(235, 130, 66, 0.08) 45%, transparent 75%),
+        linear-gradient(180deg, var(--bg-sky-top) 0%, var(--bg-sky-bottom) 100%);
+    background-attachment: fixed; /* 스크롤해도 배경 조명은 은은하게 고정 */
+}
+
+/* =====================================================================
+   [3. 배경 질감(Film Grain) 및 창밖의 빛망울 눈송이 애니메이션]
+===================================================================== */
+.background-effects {
+    position: fixed;
+    inset: 0;
+    pointer-events: none; /* 클릭 방해 금지 */
+    z-index: -1;
+}
+
+/* 아날로그 필름 및 창문 유리 느낌을 주는 미세 노이즈 오버레이 */
+.film-grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.04; /* 숫자를 높이면 노이즈가 더 진해집니다 (0.03 ~ 0.06 권장) */
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* 빛망울(Bokeh)처럼 흐릿하게 떨어지는 눈송이 스타일 */
+.snowflake {
+    position: absolute;
+    top: -20px;
+    background: radial-gradient(circle, rgba(255, 250, 240, 0.85) 0%, rgba(255, 250, 240, 0) 70%);
+    border-radius: 50%;
+    filter: blur(1.5px); /* 초점이 살짝 나간 듯한 몽환적 블러 */
+    animation: snowfall linear infinite;
+}
+
+/* 각 눈송이의 위치, 크기, 떨어지는 속도를 다르게 설정해 자연스럽게 연출 */
+.snowflake:nth-child(1)  { left: 8%;  width: 8px;  height: 8px;  animation-duration: 18s; animation-delay: 0s; opacity: 0.5; }
+.snowflake:nth-child(2)  { left: 18%; width: 12px; height: 12px; animation-duration: 24s; animation-delay: 3s; opacity: 0.35; }
+.snowflake:nth-child(3)  { left: 27%; width: 6px;  height: 6px;  animation-duration: 15s; animation-delay: 6s; opacity: 0.6; }
+.snowflake:nth-child(4)  { left: 36%; width: 14px; height: 14px; animation-duration: 28s; animation-delay: 1s; opacity: 0.25; }
+.snowflake:nth-child(5)  { left: 45%; width: 7px;  height: 7px;  animation-duration: 19s; animation-delay: 8s; opacity: 0.5; }
+.snowflake:nth-child(6)  { left: 54%; width: 11px; height: 11px; animation-duration: 22s; animation-delay: 4s; opacity: 0.4; }
+.snowflake:nth-child(7)  { left: 63%; width: 6px;  height: 6px;  animation-duration: 16s; animation-delay: 9s; opacity: 0.55; }
+.snowflake:nth-child(8)  { left: 72%; width: 15px; height: 15px; animation-duration: 30s; animation-delay: 2s; opacity: 0.25; }
+.snowflake:nth-child(9)  { left: 81%; width: 9px;  height: 9px;  animation-duration: 20s; animation-delay: 5s; opacity: 0.45; }
+.snowflake:nth-child(10) { left: 90%; width: 7px;  height: 7px;  animation-duration: 17s; animation-delay: 7s; opacity: 0.5; }
+.snowflake:nth-child(11) { left: 14%; width: 10px; height: 10px; animation-duration: 25s; animation-delay: 11s; opacity: 0.3; }
+.snowflake:nth-child(12) { left: 77%; width: 8px;  height: 8px;  animation-duration: 21s; animation-delay: 12s; opacity: 0.4; }
+
+@keyframes snowfall {
+    0% {
+        transform: translateY(-20px) translateX(0px);
+    }
+    50% {
+        transform: translateY(50vh) translateX(18px); /* 바람에 살짝 흔들리며 하강 */
+    }
+    100% {
+        transform: translateY(105vh) translateX(-10px);
+    }
+}
+
+/* =====================================================================
+   [4. 레이아웃 컨테이너 및 상단 헤더(Header)]
+===================================================================== */
+.container {
+    max-width: 840px; /* 콘텐츠가 한눈에 들어오는 중앙 집중형 너비 */
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.page-header {
+    text-align: center;
+    padding: 90px 0 60px;
+}
+
+.subtitle-badge {
+    display: inline-block;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--accent-orange);
+    letter-spacing: 0.08em;
+    margin-bottom: 14px;
+}
+
+.main-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2.3rem, 5vw, 3.4rem); /* 화면 크기에 맞춰 유연하게 조절 */
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    color: var(--text-primary);
+    text-shadow: 0 4px 24px rgba(235, 130, 66, 0.25); /* 제목 뒤 은은한 빛 번짐 */
+    margin-bottom: 22px;
+}
+
+.header-desc {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    max-width: 560px;
+    margin: 0 auto;
+    word-break: keep-all;
+}
+
+/* =====================================================================
+   [5. 곡 소개 카드(Song Card) & 글래스모피즘 디자인]
+===================================================================== */
+.playlist-container {
+    display: flex;
+    flex-direction: column;
+    gap: 44px; /* 각 노래 섹션 사이의 간격 */
+    padding-bottom: 80px;
+}
+
+.song-card {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    background: var(--card-bg);
+    backdrop-filter: blur(16px); /* 뒤쪽의 밤하늘과 주황 조명을 부드럽게 뭉개주는 효과 */
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    padding: 34px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28), 0 0 25px rgba(235, 130, 66, 0.06);
+    
+    /* 부드러운 호버 및 상태 전환 애니메이션 */
+    transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1),
+                box-shadow 0.4s ease,
+                border-color 0.4s ease,
+                background-color 0.4s ease,
+                opacity 0.4s ease;
+}
+
+/* [인터랙션 1] 마우스를 카드 위에 올렸을 때 무드등 밝기가 올라가는 효과 */
+.song-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--card-border-hover);
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35), 0 0 38px var(--accent-glow);
+}
+
+/* [인터랙션 2] 한 곡이 '감상 중(.is-playing)'일 때 나머지 카드는 살짝 어두워져 몰입감 극대화 */
+.playlist-container.has-active-song .song-card:not(.is-playing) {
+    opacity: 0.68;
+}
+
+.song-card.is-playing {
+    background: var(--card-bg-active);
+    border-color: var(--accent-orange);
+    box-shadow: 0 24px 52px rgba(0, 0, 0, 0.4), 0 0 45px rgba(235, 130, 66, 0.42);
+}
+
+/* =====================================================================
+   [6. 앨범 아트 & LP 레코드 회전 연출]
+===================================================================== */
+.album-art-wrapper {
+    position: relative;
+    flex-shrink: 0;
+    width: 190px;
+    height: 190px;
+    margin-right: 24px; /* 오른쪽으로 LP판이 삐져나올 공간 확보 */
+}
+
+.album-cover {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 14px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* 앨범 커버 뒤에서 살짝 삐져나온 아날로그 LP판 */
+.lp-disc {
+    position: absolute;
+    top: 8px;
+    right: -32px;
+    z-index: 1;
+    width: 174px;
+    height: 174px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #E8985E 0%, #E8985E 18%, #181615 19%, #252220 45%, #141211 70%, #2A2624 100%);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    transition: right 0.5s ease;
+    animation: spinLP 10s linear infinite;
+    animation-play-state: paused; /* 평소에는 정지 상태 */
+}
+
+/* LP판 중앙 구멍 */
+.lp-disc::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    background: var(--bg-sky-top);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+}
+
+/* 카드를 호버하거나 재생 중일 때 LP판이 조금 더 나오며 회전 */
+.song-card:hover .lp-disc,
+.song-card.is-playing .lp-disc {
+    right: -42px;
+}
+
+.song-card.is-playing .lp-disc {
+    animation-play-state: running; /* 재생 중일 때 회전 시작 */
+}
+
+@keyframes spinLP {
+    100% { transform: rotate(360deg); }
+}
+
+/* =====================================================================
+   [7. 곡 제목, 계절 태그, 소개 & 개인 의견 텍스트 박스]
+===================================================================== */
+.song-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.tag {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--accent-orange);
+    background: rgba(235, 130, 66, 0.14);
+    border: 1px solid rgba(235, 130, 66, 0.28);
+    padding: 3px 12px;
+    border-radius: 999px;
+}
+
+.song-title {
+    font-family: var(--font-serif);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.artist-name {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 18px;
+}
+
+/* 노래 소개 & 나의 이야기 구분 박스 */
+.info-box {
+    margin-bottom: 14px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border-left: 2px solid rgba(235, 130, 66, 0.4);
+}
+
+.info-box.my-story {
+    background: rgba(235, 130, 66, 0.06); /* 내 의견 영역은 조금 더 따뜻한 색감 강조 */
+    border-left-color: var(--accent-orange);
+}
+
+.box-label {
+    font-family: var(--font-serif);
+    font-size: 0.85rem;
+    font-style: italic;
+    letter-spacing: 0.05em;
+    color: var(--accent-orange);
+    margin-bottom: 4px;
+}
+
+.info-box p {
+    font-size: 0.93rem;
+    color: var(--text-primary);
+    word-break: keep-all;
+}
+
+/* =====================================================================
+   [8. 하단 미니 오디오 플레이어 UI & 이퀄라이저 애니메이션]
+===================================================================== */
+.player-controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mood-play-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(235, 130, 66, 0.18);
+    color: var(--text-primary);
+    border: 1px solid rgba(235, 130, 66, 0.45);
+    padding: 7px 15px;
+    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.mood-play-btn:hover,
+.song-card.is-playing .mood-play-btn {
+    background: var(--accent-orange);
+    color: #1A1412;
+}
+
+/* 미니 사운드 웨이브(Equalizer) */
+.equalizer {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 16px;
+    width: 22px;
+}
+
+.equalizer span {
+    display: block;
+    width: 3px;
+    height: 4px;
+    background-color: var(--accent-orange);
+    border-radius: 2px;
+    transition: height 0.3s ease;
+}
+
+.song-card.is-playing .equalizer span {
+    animation: eqBounce 0.8s ease-in-out infinite alternate;
+}
+.song-card.is-playing .equalizer span:nth-child(2) { animation-delay: 0.2s; }
+.song-card.is-playing .equalizer span:nth-child(3) { animation-delay: 0.4s; }
+.song-card.is-playing .equalizer span:nth-child(4) { animation-delay: 0.1s; }
+
+@keyframes eqBounce {
+    0% { height: 4px; }
+    100% { height: 16px; }
+}
+
+/* 진행 바(Progress Bar) */
+.progress-track {
+    flex: 1;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    width: 25%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-orange), #F5C28B);
+    border-radius: 999px;
+    transition: width 1.5s ease;
+}
+
+.song-card.is-playing .progress-fill {
+    width: 78%; /* 재생 시 진행 바가 차오르는 느낌 */
+}
+
+/* 유튜브 바로가기 버튼 */
+.youtube-link {
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    transition: color 0.3s ease, background-color 0.3s ease;
+    white-space: nowrap;
+}
+
+.youtube-link:hover {
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* =====================================================================
+   [9. 스크롤 등장 애니메이션 & 하단 푸터(Footer) & 반응형]
+===================================================================== */
+.fade-in-section {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+
+.fade-in-section.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.page-footer {
+    text-align: center;
+    padding: 36px 0 50px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+}
+
+.page-footer .copyright {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 0.85rem;
+    color: rgba(232, 152, 94, 0.75);
+    margin-top: 4px;
+}
+
+/* 모바일 등 화면이 좁아질 때 카드 내부를 세로로 자연스럽게 배치 */
+@media (max-width: 720px) {
+    .song-card {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 26px;
+        gap: 24px;
+    }
+
+    .album-art-wrapper {
+        width: 160px;
+        height: 160px;
+    }
+
+    .lp-disc {
+        width: 146px;
+        height: 146px;
+    }
+
+    .player-controls {
+        flex-wrap: wrap;
+    }
+}
