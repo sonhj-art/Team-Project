@@ -218,7 +218,7 @@ body {
 }
 
 /* 앨범 커버 뒤에서 살짝 삐져나온 아날로그 LP판 */
-.lp-disc {
+.lp-disc {display: none;
     position: absolute;
     top: 8px;
     right: -32px;
@@ -234,7 +234,7 @@ body {
 }
 
 /* LP판 중앙 구멍 */
-.lp-disc::after {
+.lp-disc::after {display: none;
     content: "";
     position: absolute;
     top: 50%;
@@ -476,7 +476,7 @@ body {
         height: 160px;
     }
 
-    .lp-disc {
+    .lp-disc {display: none;
         width: 146px;
         height: 146px;
     }
