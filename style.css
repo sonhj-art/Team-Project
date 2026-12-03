@@ -205,6 +205,7 @@ body {
     display: none;
 }
 
+
 /* CD 정중앙 투명 링 + 홀(구멍) 디테일 */
 .album-art-wrapper::before {
     content: "";
@@ -221,6 +222,7 @@ body {
     z-index: 3;
     pointer-events: none;
 }
+
 
 .album-art-wrapper::after {
     content: "";
@@ -474,6 +476,7 @@ body {
     }
 
     .album-art-wrapper {
+
         width: 180px;
         height: 180px;
     }
